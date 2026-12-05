@@ -43,7 +43,7 @@ class VideoListScreen(
                     .addText(VideoRepository.formatDuration(v.durationMs))
                     .setOnClickListener {
                         onPick(v)
-                        screenManager.pop()
+                        screenManager.popToRoot()
                     }
                     .build()
             )

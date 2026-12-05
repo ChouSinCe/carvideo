@@ -8,6 +8,7 @@ Plays videos stored on your phone on the **Android Auto** car screen.
 - Car-screen buttons: **Videos** (pick from the phone's videos), **Play/Pause**, **Next**, **Shuffle On/Off**; side icons: **Previous**, **-10s**, **+10s**.
 - Auto-play: all videos on the phone form one playlist; when a video ends the next one starts, looping at the end.
 - Shuffle: random order, setting remembered.
+- YouTube charts: **Videos** → English hits / Chinese hits / K-pop hits streams YouTube chart playlists in the official embedded player (quality adapts to connection speed; YouTube's ads play as normal, tap Skip Ad on the car screen). Playlists can be changed in the phone app.
 - Resume: remembers the last video and position; on the next connection it continues there and starts playing by itself.
 
 ## Build
