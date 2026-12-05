@@ -1,6 +1,5 @@
 package com.chousince.carvideo
 
-import android.net.Uri
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
 import androidx.car.app.constraints.ConstraintManager
@@ -14,7 +13,7 @@ import androidx.car.app.model.Template
 /** Car-screen list of videos on the phone. */
 class VideoListScreen(
     carContext: CarContext,
-    private val onPick: (Uri, String) -> Unit,
+    private val onPick: (VideoItem) -> Unit,
 ) : Screen(carContext) {
 
     private var videos: List<VideoItem>? = null
@@ -43,7 +42,7 @@ class VideoListScreen(
                     .setTitle(v.title)
                     .addText(VideoRepository.formatDuration(v.durationMs))
                     .setOnClickListener {
-                        onPick(v.uri, v.title)
+                        onPick(v)
                         screenManager.pop()
                     }
                     .build()

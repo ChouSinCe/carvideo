@@ -5,7 +5,10 @@ Plays videos stored on your phone on the **Android Auto** car screen.
 ## How it works
 - Registers with Android Auto as a navigation-category app, the only kind that gets a drawing surface.
 - That surface becomes a virtual display showing a Media3 player, with correct aspect ratio. Sound goes through the car speakers as media.
-- Car-screen controls: **Videos** (pick from the phone's videos), **Play/Pause**, **-10s**, **+10s**.
+- Car-screen buttons: **Videos** (pick from the phone's videos), **Play/Pause**, **Next**, **Shuffle On/Off**; side icons: **Previous**, **-10s**, **+10s**.
+- Auto-play: all videos on the phone form one playlist; when a video ends the next one starts, looping at the end.
+- Shuffle: random order, setting remembered.
+- Resume: remembers the last video and position; on the next connection it continues there and starts playing by itself.
 
 ## Build
 Push to GitHub. The **Build APK** action produces `CarVideo-apk` (app-debug.apk) under Actions → latest run → Artifacts.
