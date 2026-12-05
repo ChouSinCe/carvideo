@@ -123,7 +123,7 @@ class PlayerScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback
     // ---------- Phone videos ----------
 
     private fun loadPlaylist(): List<VideoItem> =
-        if (Permissions.hasVideo(carContext)) VideoRepository.load(carContext, Int.MAX_VALUE)
+        if (VideoRepository.hasFolder(carContext)) VideoRepository.load(carContext, Int.MAX_VALUE)
         else emptyList()
 
     private fun toMediaItem(v: VideoItem) = MediaItem.Builder()
@@ -304,7 +304,7 @@ class PlayerScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback
     private fun refreshOverlay() {
         val msg = when {
             source.isYouTube -> ytMessage
-            !Permissions.hasVideo(carContext) -> "Open CarVideo on your phone and allow access to videos"
+            !VideoRepository.hasFolder(carContext) -> "Choose a video folder in the CarVideo phone app"
             player.mediaItemCount == 0 -> "Tap Videos to choose a video"
             else -> null
         }

@@ -19,9 +19,9 @@ class VideoListScreen(
     private var videos: List<VideoItem>? = null
 
     override fun onGetTemplate(): Template {
-        if (!Permissions.hasVideo(carContext)) {
-            return MessageTemplate.Builder("Open CarVideo on your phone and allow access to videos.")
-                .setTitle("Permission needed")
+        if (!VideoRepository.hasFolder(carContext)) {
+            return MessageTemplate.Builder("Open CarVideo on your phone and tap Choose video folder.")
+                .setTitle("No video folder")
                 .setHeaderAction(Action.BACK)
                 .build()
         }
@@ -35,12 +35,12 @@ class VideoListScreen(
         val items = videos ?: VideoRepository.load(carContext, limit).also { videos = it }
 
         val list = ItemList.Builder()
-        if (items.isEmpty()) list.setNoItemsMessage("No videos found on this phone")
+        if (items.isEmpty()) list.setNoItemsMessage("No videos in this folder")
         items.forEach { v ->
+            val row = Row.Builder().setTitle(v.title)
+            if (v.subtitle.isNotEmpty()) row.addText(v.subtitle)
             list.addItem(
-                Row.Builder()
-                    .setTitle(v.title)
-                    .addText(VideoRepository.formatDuration(v.durationMs))
+                row
                     .setOnClickListener {
                         onPick(v)
                         screenManager.popToRoot()
@@ -50,7 +50,7 @@ class VideoListScreen(
         }
 
         return ListTemplate.Builder()
-            .setTitle("Videos")
+            .setTitle(VideoRepository.folderName(carContext) ?: "My videos")
             .setHeaderAction(Action.BACK)
             .setSingleList(list.build())
             .build()

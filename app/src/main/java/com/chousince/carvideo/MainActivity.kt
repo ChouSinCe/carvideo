@@ -1,6 +1,7 @@
 package com.chousince.carvideo
 
 import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
@@ -11,7 +12,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
-/** Phone-side setup screen: grants permissions and explains the Android Auto steps. */
+/** Phone-side setup screen: video folder, YouTube playlists, and the Android Auto steps. */
 class MainActivity : Activity() {
 
     private lateinit var status: TextView
@@ -33,8 +34,9 @@ class MainActivity : Activity() {
         status = TextView(this).apply { textSize = 16f; setPadding(0, pad, 0, pad) }
         col.addView(status)
 
-        col.addView(button("Allow access to videos") {
-            requestPermissions(arrayOf(Permissions.videoPermission), 1)
+        col.addView(button("Choose video folder") {
+            // System folder picker; CarVideo can only see the folder chosen here.
+            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), PICK_FOLDER)
         })
 
         // YouTube chart playlists (paste a playlist link or ID to change one)
@@ -78,7 +80,7 @@ class MainActivity : Activity() {
                 • Tap the ⋮ menu → Developer settings → turn ON "Unknown sources".
                 • Reconnect the phone to the car. CarVideo appears in the Android Auto app launcher (if not: Android Auto settings → Customise launcher).
 
-                In the car: tap Videos, then pick My videos or a YouTube chart. During a YouTube ad, tap Skip Ad on the screen when it appears.
+                In the car: tap Videos, then pick My videos (your chosen folder) or a YouTube chart. During a YouTube ad, tap Skip Ad on the screen when it appears.
             """.trimIndent()
         })
 
@@ -89,13 +91,30 @@ class MainActivity : Activity() {
         super.onResume()
         fun mark(ok: Boolean) = if (ok) "✅" else "❌"
         status.text = buildString {
-            append("${mark(Permissions.hasVideo(this@MainActivity))} Video access")
+            val folder = VideoRepository.folderName(this@MainActivity)
+            append("${mark(folder != null)} Video folder: ${folder ?: "not chosen"}")
         }
     }
 
-    override fun onRequestPermissionsResult(code: Int, perms: Array<out String>, results: IntArray) {
-        super.onRequestPermissionsResult(code, perms, results)
-        onResume()
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (requestCode == PICK_FOLDER && resultCode == RESULT_OK && uri != null) {
+            // Release any previously chosen folder, then keep access to the new one.
+            contentResolver.persistedUriPermissions.forEach {
+                if (it.uri != uri) contentResolver.releasePersistableUriPermission(it.uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            VideoRepository.setFolder(this, uri)
+            val count = VideoRepository.load(this, Int.MAX_VALUE).size
+            Toast.makeText(this, "$count video(s) found", Toast.LENGTH_SHORT).show()
+            onResume()
+        }
+    }
+
+    private companion object {
+        const val PICK_FOLDER = 42
     }
 
     private fun button(label: String, onClick: () -> Unit) = Button(this).apply {
