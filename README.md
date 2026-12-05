@@ -1,0 +1,21 @@
+# CarVideo
+
+Plays videos stored on your phone on the **Android Auto** car screen.
+
+## How it works
+- Registers with Android Auto as a navigation-category app, the only kind that gets a drawing surface.
+- That surface becomes a virtual display showing a Media3 player, with correct aspect ratio. Sound goes through the car speakers as media.
+- Car-screen controls: **Videos** (pick from the phone's videos), **Play/Pause**, **-10s**, **+10s**.
+
+## Build
+Push to GitHub. The **Build APK** action produces `CarVideo-apk` (app-debug.apk) under Actions → latest run → Artifacts.
+
+## Install
+1. Install the APK on the phone (allow "install unknown apps" for your browser/file manager).
+2. Open CarVideo on the phone and tap "Allow access to videos".
+3. Android Auto settings → tap **Version** ~10 times → ⋮ → **Developer settings** → enable **Unknown sources**.
+4. Connect to the car. CarVideo appears in the launcher (or add it via **Customise launcher**).
+
+## Notes
+- The APK is debug-signed with a key that changes on each CI build. Uninstall the old version before installing a new build.
+- Android Auto updates may change behaviour for sideloaded apps.
